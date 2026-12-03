@@ -28,7 +28,7 @@ import uk.gov.hmrc.apiplatform.modules.gkauth.controllers.GatekeeperBaseControll
 import uk.gov.hmrc.apiplatform.modules.gkauth.services.{LdapAuthorisationService, StrideAuthorisationService}
 import uk.gov.hmrc.apigatekeeperorganisationfrontend.controllers.actions.GatekeeperRoleActions
 import uk.gov.hmrc.apigatekeeperorganisationfrontend.services.OrganisationService
-import uk.gov.hmrc.apigatekeeperorganisationfrontend.views.html.{OrganisationDetailsPage, OrganisationsListPage}
+import uk.gov.hmrc.apigatekeeperorganisationfrontend.views.html.{DeleteOrganisationConfirmPage, OrganisationDetailsPage, OrganisationsListPage}
 
 object OrganisationsController {
 
@@ -48,6 +48,7 @@ class OrganisationsController @Inject() (
     mcc: MessagesControllerComponents,
     organisationsListPage: OrganisationsListPage,
     organisationDetailsPage: OrganisationDetailsPage,
+    deleteOrganisationConfirmPage: DeleteOrganisationConfirmPage,
     service: OrganisationService,
     strideAuthorisationService: StrideAuthorisationService,
     val ldapAuthorisationService: LdapAuthorisationService
@@ -58,6 +59,13 @@ class OrganisationsController @Inject() (
   def organisationView(organisationId: OrganisationId): Action[AnyContent] = loggedInOnly() { implicit request =>
     service.fetchWithAllDetails(organisationId).map {
       case Right(details) => Ok(organisationDetailsPage(details))
+      case Left(error)    => NotFound(error)
+    }
+  }
+
+  def deleteOrganisation(organisationId: OrganisationId): Action[AnyContent] = loggedInOnly() { implicit request =>
+    service.deleteOrganisation(organisationId).map {
+      case Right(orgName) => Ok(deleteOrganisationConfirmPage(orgName.toString()))
       case Left(error)    => NotFound(error)
     }
   }
