@@ -9,6 +9,6 @@ addSbtPlugin("org.scoverage"      % "sbt-scoverage"         % "2.4.4")
 addSbtPlugin("com.github.sbt"     % "sbt-gzip"              % "2.0.0")
 addSbtPlugin("uk.gov.hmrc"        % "sbt-sass-compiler"     % "0.13.0")
 addSbtPlugin("org.scalameta"      % "sbt-scalafmt"          % "2.5.6")
-addSbtPlugin("ch.epfl.scala"      % "sbt-bloop"             % "2.0.19")
+addSbtPlugin("ch.epfl.scala"      % "sbt-bloop"             % "2.1.2")
 addSbtPlugin("ch.epfl.scala"      % "sbt-scalafix"          % "0.14.6")
 ThisBuild / libraryDependencySchemes += "org.scala-lang.modules" %% "scala-xml" % VersionScheme.Always
