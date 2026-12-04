@@ -19,14 +19,15 @@
 @import uk.gov.hmrc.apiplatform.modules.organisations.domain.models.OrganisationAddress
 @import uk.gov.hmrc.govukfrontend.views.html.components._
 @import uk.gov.hmrc.govukfrontend.views.viewmodels.table.{HeadCell, TableRow}
+@import uk.gov.hmrc.apiplatform.modules.gkauth.domain.models.LoggedInRequest
 
 @import java.time.{Clock, LocalDateTime, ZoneOffset}
 @import uk.gov.hmrc.apigatekeeperorganisationfrontend.config.{AppConfig, GatekeeperConfig}
 @import uk.gov.hmrc.apigatekeeperorganisationfrontend.controllers.routes
 
-@this(layout: Layout, govukTable: GovukTable, clock: Clock, gatekeeperConfig: GatekeeperConfig, appConfig: AppConfig)
+@this(layout: Layout, govukTable: GovukTable, govukButton: GovukButton, clock: Clock, gatekeeperConfig: GatekeeperConfig, appConfig: AppConfig)
 
-@(details: OrganisationWithAllMembersDetailsAndApplications)(implicit request: RequestHeader, messages: Messages)
+@(details: OrganisationWithAllMembersDetailsAndApplications)(implicit request: LoggedInRequest[?], messages: Messages)
 
 @members = @{ details.collaborators.filterNot(_.collaborator.isResponsibleIndividual).toList }
 
@@ -155,6 +156,15 @@
                 <p class="govuk-body">
                     <a class="govuk-link govuk-link--no-visited-state" id="website" href="@website" target="_blank" rel="noreferrer noopener">@website<br>@messages("organisationdetails.opensinnewtab")</a>
                 </p>
+            }
+
+            @if(request.role.isSuperUser) {
+                @govukButton(Button(
+                    id = Some("delete"), 
+                    isStartButton = false,
+                    classes = "govuk-button--secondary",
+                    content = Text(messages("organisationdetails.delete")),
+                    href=Some(routes.OrganisationsController.deleteOrganisationView(details.organisation.id).url)))
             }
         </div>
     </div>

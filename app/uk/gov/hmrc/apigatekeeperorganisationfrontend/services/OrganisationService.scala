@@ -40,6 +40,10 @@ class OrganisationService @Inject() (
     orgConnector.searchOrganisations(params)
   }
 
+  def fetch(id: OrganisationId)(implicit hc: HeaderCarrier): Future[Option[Organisation]] = {
+    orgConnector.fetchOrganisation(id)
+  }
+
   def fetchWithAllDetails(id: OrganisationId)(implicit hc: HeaderCarrier): Future[Either[String, OrganisationWithAllMembersDetailsAndApplications]] = {
     (
       for {
@@ -48,6 +52,17 @@ class OrganisationService @Inject() (
         users   <- liftF(thirdPartyDeveloperConnector.fetchDevelopers(members.users.filter(u => u.isRegistered).map(u => u.userId)))
         apps    <- liftF(thirdPartyOrchestratorConnector.findApplicationsForOrganisation(id))
       } yield OrganisationWithAllMembersDetailsAndApplications.apply(org, members.users, users, apps)
+    ).value
+  }
+
+  def deleteOrganisation(organisationId: OrganisationId)(implicit hc: HeaderCarrier) = {
+    (
+      for {
+        org    <- fromOptionF(orgConnector.fetchOrganisation(organisationId), "Organisation not found")
+        apps   <- liftF(thirdPartyOrchestratorConnector.findApplicationsForOrganisation(organisationId))
+        _      <- cond(apps.isEmpty, (), "There are applications associated with this organisation")
+        result <- liftF(orgConnector.deleteOrganisation(organisationId))
+      } yield org.organisationName
     ).value
   }
 }

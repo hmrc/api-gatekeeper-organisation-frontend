@@ -136,6 +136,14 @@ class OrganisationConnector @Inject() (http: HttpClientV2, config: OrganisationC
       .withBody(Json.toJson(request))
       .execute[JsValue]
   }
+
+  def deleteOrganisation(organisationId: OrganisationId)(using HeaderCarrier): Future[Either[String, Boolean]] = {
+    import cats.implicits.*
+    val failed = (_: UpstreamErrorResponse) => "Failed to delete organisation"
+    http.delete(url"${config.serviceBaseUrl}/organisation/$organisationId")
+      .execute[Either[UpstreamErrorResponse, Boolean]]
+      .map(_.leftMap(failed))
+  }
 }
 
 object OrganisationConnector {

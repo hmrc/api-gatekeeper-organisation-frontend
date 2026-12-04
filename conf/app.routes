@@ -20,6 +20,8 @@ GET         /submission/:sid/update-confirm              uk.gov.hmrc.apigatekeep
 
 GET         /organisations                               uk.gov.hmrc.apigatekeeperorganisationfrontend.controllers.OrganisationsController.organisationsView()
 GET         /organisations/:oid                          uk.gov.hmrc.apigatekeeperorganisationfrontend.controllers.OrganisationsController.organisationView(oid: SimpleOrganisationId)
+GET         /organisations/:oid/delete                   uk.gov.hmrc.apigatekeeperorganisationfrontend.controllers.OrganisationsController.deleteOrganisationView(oid: SimpleOrganisationId)
+POST        /organisations/:oid/delete                   uk.gov.hmrc.apigatekeeperorganisationfrontend.controllers.OrganisationsController.deleteOrganisationAction(oid: SimpleOrganisationId)
 
 GET         /assets/*file                                controllers.Assets.versioned(path = "/public", file: Asset)
 
