@@ -54,12 +54,22 @@ class OrganisationsControllerSpec extends HmrcSpec
 
     val listPage    = app.injector.instanceOf[OrganisationsListPage]
     val detailsPage = app.injector.instanceOf[OrganisationDetailsPage]
+    val deletePage  = app.injector.instanceOf[DeleteOrganisationPage]
     val confirmPage = app.injector.instanceOf[DeleteOrganisationConfirmPage]
     val mcc         = app.injector.instanceOf[MessagesControllerComponents]
     val appConfig   = app.injector.instanceOf[AppConfig]
 
-    val controller  =
-      new OrganisationsController(mcc, listPage, detailsPage, confirmPage, OrganisationServiceMock.aMock, StrideAuthorisationServiceMock.aMock, LdapAuthorisationServiceMock.aMock)
+    val controller =
+      new OrganisationsController(
+        mcc,
+        listPage,
+        detailsPage,
+        deletePage,
+        confirmPage,
+        OrganisationServiceMock.aMock,
+        StrideAuthorisationServiceMock.aMock,
+        LdapAuthorisationServiceMock.aMock
+      )
   }
 
   "GET /organisations" should {

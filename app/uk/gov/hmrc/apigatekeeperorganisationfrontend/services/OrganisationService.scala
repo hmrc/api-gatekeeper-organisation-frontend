@@ -40,6 +40,10 @@ class OrganisationService @Inject() (
     orgConnector.searchOrganisations(params)
   }
 
+  def fetch(id: OrganisationId)(implicit hc: HeaderCarrier): Future[Option[Organisation]] = {
+    orgConnector.fetchOrganisation(id)
+  }
+
   def fetchWithAllDetails(id: OrganisationId)(implicit hc: HeaderCarrier): Future[Either[String, OrganisationWithAllMembersDetailsAndApplications]] = {
     (
       for {
