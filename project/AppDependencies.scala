@@ -7,7 +7,7 @@ object AppDependencies {
   private val commonDomainVersion = "1.4.0"
   private val orgDomainVersion    = "1.26.0"
   private val tpdDomainVersion    = "1.6.0"
-  private val tpaDomainVersion    = "1.6.0"
+  private val tpaDomainVersion    = "1.8.0"
 
   val compile = Seq(
     "uk.gov.hmrc"       %% "bootstrap-frontend-play-30"       % bootstrapVersion,
