@@ -158,7 +158,7 @@
                 </p>
             }
 
-            @if(request.role.isSuperUser) {
+            @if(request.role.isSuperUser && details.applications.isEmpty) {
                 @govukButton(Button(
                     id = Some("delete"), 
                     isStartButton = false,
