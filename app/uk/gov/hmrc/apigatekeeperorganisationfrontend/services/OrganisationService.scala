@@ -58,10 +58,10 @@ class OrganisationService @Inject() (
   def deleteOrganisation(organisationId: OrganisationId)(implicit hc: HeaderCarrier) = {
     (
       for {
-        org    <- fromOptionF(orgConnector.fetchOrganisation(organisationId), "Organisation not found")
-        apps   <- liftF(thirdPartyOrchestratorConnector.findApplicationsForOrganisation(organisationId))
-        _      <- cond(apps.isEmpty, (), "There are applications associated with this organisation")
-        result <- liftF(orgConnector.deleteOrganisation(organisationId))
+        org  <- fromOptionF(orgConnector.fetchOrganisation(organisationId), "Organisation not found")
+        apps <- liftF(thirdPartyOrchestratorConnector.findApplicationsForOrganisation(organisationId))
+        _    <- cond(apps.isEmpty, (), "There are applications associated with this organisation")
+        _    <- liftF(orgConnector.deleteOrganisation(organisationId))
       } yield org.organisationName
     ).value
   }
