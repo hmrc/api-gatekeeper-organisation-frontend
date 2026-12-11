@@ -81,6 +81,15 @@ organisationdetails.companynumber = Company registration number
 organisationdetails.registeredaddress = Registered address
 organisationdetails.website = Website
 organisationdetails.opensinnewtab = (opens in a new tab)
+organisationdetails.delete = Delete organisation
+
+deleteorganisation.title = Are you sure that you want to delete organisation {0}?
+deleteorganisation.delete = Delete organisation
+deleteorganisation.back = Back to organisation
+
+deleteorganisationconfirm.title = {0} has been deleted
+deleteorganisationconfirm.subtitle = The organisation has been deleted
+deleteorganisationconfirm.back = Back to organisations
 
 allowlist.title = Organisation allow list
 allowlist.adduser = Add a user to the allow list
