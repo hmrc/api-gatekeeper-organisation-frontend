@@ -84,6 +84,7 @@ organisationdetails.opensinnewtab = (opens in a new tab)
 organisationdetails.delete = Delete organisation
 
 deleteorganisation.title = Are you sure that you want to delete organisation {0}?
+deleteorganisation.hinttext = Please note that this action cannot be undone.
 deleteorganisation.delete = Delete organisation
 deleteorganisation.back = Back to organisation
 

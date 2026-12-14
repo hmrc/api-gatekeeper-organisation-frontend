@@ -36,7 +36,9 @@
 
   <div class="govuk-grid-column-two-thirds">
 
-    <h2 class="govuk-heading-m">@messages("deleteorganisation.title", details.organisationName.toString())</h2>
+    <h1 class="govuk-heading-l">@messages("deleteorganisation.title", details.organisationName.toString())</h1>
+
+    <p class="govuk-body">@messages("deleteorganisation.hinttext")</p>
 
     @helper.form(action = routes.OrganisationsController.deleteOrganisationAction(details.id)) {
       @helper.CSRF.formField
@@ -46,7 +48,7 @@
           @govukButton(Button(
             id = Some("delete"), 
             isStartButton = false,
-            classes = "govuk-button--secondary",
+            classes = "govuk-button--warning",
             content = Text(messages("deleteorganisation.delete"))))
         }
 
