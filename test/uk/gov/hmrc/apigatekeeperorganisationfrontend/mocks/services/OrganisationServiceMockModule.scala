@@ -21,9 +21,10 @@ import scala.concurrent.Future
 import org.mockito.{ArgumentMatchersSugar, MockitoSugar}
 
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.OrganisationId
-import uk.gov.hmrc.apiplatform.modules.organisations.domain.models.Organisation
+import uk.gov.hmrc.apiplatform.modules.organisations.domain.models.{Organisation, OrganisationName}
 import uk.gov.hmrc.apigatekeeperorganisationfrontend.models.OrganisationWithAllMembersDetailsAndApplications
 import uk.gov.hmrc.apigatekeeperorganisationfrontend.services.OrganisationService
+import uk.gov.hmrc.apigatekeeperorganisationfrontend.services.OrganisationService.OrganisationDeleted
 
 trait OrganisationServiceMockModule extends MockitoSugar with ArgumentMatchersSugar {
 
@@ -39,6 +40,14 @@ trait OrganisationServiceMockModule extends MockitoSugar with ArgumentMatchersSu
     object FetchWithAllMembersDetails {
       def succeed(org: OrganisationWithAllMembersDetailsAndApplications) = when(aMock.fetchWithAllDetails(*[OrganisationId])(*)).thenReturn(Future.successful(Right(org)))
       def fails()                                                        = when(aMock.fetchWithAllDetails(*[OrganisationId])(*)).thenReturn(Future.successful(Left("Organisation not found")))
+    }
+
+    object DeleteOrganisation {
+
+      def succeed(id: OrganisationId) =
+        when(aMock.deleteOrganisation(eqTo(id))(*)).thenReturn(Future.successful(Right(OrganisationDeleted(OrganisationName("Org name"), true))))
+      def notFound()                  = when(aMock.deleteOrganisation(*[OrganisationId])(*)).thenReturn(Future.successful(Right(OrganisationDeleted(OrganisationName("Org name"), false))))
+      def fails()                     = when(aMock.deleteOrganisation(*[OrganisationId])(*)).thenReturn(Future.successful(Left("Organisation not found")))
     }
   }
 }

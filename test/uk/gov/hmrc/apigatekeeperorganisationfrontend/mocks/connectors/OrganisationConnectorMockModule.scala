@@ -107,5 +107,20 @@ trait OrganisationConnectorMockModule extends MockitoSugar with ArgumentMatchers
     object MatchIndividual {
       def willReturn(json: JsValue) = when(aMock.matchIndividual(*)(using *)).thenReturn(Future.successful(json))
     }
+
+    object DeleteOrganisation {
+
+      def willReturn(orgId: OrganisationId, result: Boolean) =
+        when(aMock.deleteOrganisation(eqTo(orgId))(using *)).thenReturn(Future.successful(Right(result)))
+
+      def fails(orgId: OrganisationId) =
+        when(aMock.deleteOrganisation(eqTo(orgId))(using *)).thenReturn(Future.successful(Left("Error deleting org")))
+
+      def verifyCalled(orgId: OrganisationId) =
+        verify(aMock).deleteOrganisation(eqTo(orgId))(using *)
+
+      def verifyNotCalled(orgId: OrganisationId) =
+        verify(aMock, never).deleteOrganisation(eqTo(orgId))(using *)
+    }
   }
 }

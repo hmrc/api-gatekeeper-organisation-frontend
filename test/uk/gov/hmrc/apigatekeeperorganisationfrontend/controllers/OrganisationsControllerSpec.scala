@@ -249,4 +249,38 @@ class OrganisationsControllerSpec extends HmrcSpec
       status(result) shouldBe Status.FORBIDDEN
     }
   }
+
+  "POST /organisations/:id/delete" should {
+    val orgId       = OrganisationId.random
+    val fakeRequest = FakeRequest("POST", s"/organisations/${orgId.toString()}/delete")
+
+    "return 200 when delete succeeds with Stride auth" in new Setup {
+      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.USER)
+      OrganisationServiceMock.DeleteOrganisation.succeed(orgId)
+
+      val result = controller.deleteOrganisationAction(orgId)(fakeRequest)
+
+      status(result) shouldBe Status.OK
+      contentAsString(result) should include("Org name has been deleted")
+      contentAsString(result) should include("The organisation has been deleted")
+    }
+
+    "return 404 when delete fails with Stride auth" in new Setup {
+      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.USER)
+      OrganisationServiceMock.DeleteOrganisation.fails()
+
+      val result = controller.deleteOrganisationAction(orgId)(fakeRequest)
+
+      status(result) shouldBe Status.NOT_FOUND
+    }
+
+    "return 404 when delete returns false with Stride auth" in new Setup {
+      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.USER)
+      OrganisationServiceMock.DeleteOrganisation.notFound()
+
+      val result = controller.deleteOrganisationAction(orgId)(fakeRequest)
+
+      status(result) shouldBe Status.NOT_FOUND
+    }
+  }
 }
