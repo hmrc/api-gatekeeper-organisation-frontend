@@ -24,9 +24,18 @@ import uk.gov.hmrc.http.HeaderCarrier
 
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.OrganisationId
 import uk.gov.hmrc.apiplatform.modules.common.services.EitherTHelper
-import uk.gov.hmrc.apiplatform.modules.organisations.domain.models.Organisation
+import uk.gov.hmrc.apiplatform.modules.organisations.domain.models.{Organisation, OrganisationName}
 import uk.gov.hmrc.apigatekeeperorganisationfrontend.connectors.{OrganisationConnector, ThirdPartyDeveloperConnector, ThirdPartyOrchestratorConnector}
 import uk.gov.hmrc.apigatekeeperorganisationfrontend.models.OrganisationWithAllMembersDetailsAndApplications
+import uk.gov.hmrc.apigatekeeperorganisationfrontend.services.OrganisationService.OrganisationDeleted
+
+object OrganisationService {
+
+  case class OrganisationDeleted(
+      organisationName: OrganisationName,
+      result: Boolean
+    )
+}
 
 @Singleton
 class OrganisationService @Inject() (
@@ -40,6 +49,10 @@ class OrganisationService @Inject() (
     orgConnector.searchOrganisations(params)
   }
 
+  def fetch(id: OrganisationId)(implicit hc: HeaderCarrier): Future[Option[Organisation]] = {
+    orgConnector.fetchOrganisation(id)
+  }
+
   def fetchWithAllDetails(id: OrganisationId)(implicit hc: HeaderCarrier): Future[Either[String, OrganisationWithAllMembersDetailsAndApplications]] = {
     (
       for {
@@ -48,6 +61,17 @@ class OrganisationService @Inject() (
         users   <- liftF(thirdPartyDeveloperConnector.fetchDevelopers(members.users.filter(u => u.isRegistered).map(u => u.userId)))
         apps    <- liftF(thirdPartyOrchestratorConnector.findApplicationsForOrganisation(id))
       } yield OrganisationWithAllMembersDetailsAndApplications.apply(org, members.users, users, apps)
+    ).value
+  }
+
+  def deleteOrganisation(organisationId: OrganisationId)(implicit hc: HeaderCarrier): Future[Either[String, OrganisationDeleted]] = {
+    (
+      for {
+        org    <- fromOptionF(orgConnector.fetchOrganisation(organisationId), "Organisation not found")
+        apps   <- liftF(thirdPartyOrchestratorConnector.findApplicationsForOrganisation(organisationId))
+        _      <- cond(apps.isEmpty, (), "There are applications associated with this organisation")
+        result <- fromEitherF(orgConnector.deleteOrganisation(organisationId))
+      } yield OrganisationDeleted(org.organisationName, result)
     ).value
   }
 }

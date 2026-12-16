@@ -28,7 +28,8 @@ import uk.gov.hmrc.apiplatform.modules.gkauth.controllers.GatekeeperBaseControll
 import uk.gov.hmrc.apiplatform.modules.gkauth.services.{LdapAuthorisationService, StrideAuthorisationService}
 import uk.gov.hmrc.apigatekeeperorganisationfrontend.controllers.actions.GatekeeperRoleActions
 import uk.gov.hmrc.apigatekeeperorganisationfrontend.services.OrganisationService
-import uk.gov.hmrc.apigatekeeperorganisationfrontend.views.html.{OrganisationDetailsPage, OrganisationsListPage}
+import uk.gov.hmrc.apigatekeeperorganisationfrontend.services.OrganisationService.OrganisationDeleted
+import uk.gov.hmrc.apigatekeeperorganisationfrontend.views.html.{DeleteOrganisationConfirmPage, DeleteOrganisationPage, OrganisationDetailsPage, OrganisationsListPage}
 
 object OrganisationsController {
 
@@ -48,6 +49,8 @@ class OrganisationsController @Inject() (
     mcc: MessagesControllerComponents,
     organisationsListPage: OrganisationsListPage,
     organisationDetailsPage: OrganisationDetailsPage,
+    deleteOrganisationPage: DeleteOrganisationPage,
+    deleteOrganisationConfirmPage: DeleteOrganisationConfirmPage,
     service: OrganisationService,
     strideAuthorisationService: StrideAuthorisationService,
     val ldapAuthorisationService: LdapAuthorisationService
@@ -59,6 +62,21 @@ class OrganisationsController @Inject() (
     service.fetchWithAllDetails(organisationId).map {
       case Right(details) => Ok(organisationDetailsPage(details))
       case Left(error)    => NotFound(error)
+    }
+  }
+
+  def deleteOrganisationView(organisationId: OrganisationId): Action[AnyContent] = atLeastSuperUserAction { implicit request =>
+    service.fetch(organisationId).map {
+      case Some(org) => Ok(deleteOrganisationPage(org))
+      case None      => NotFound("Organisation not found")
+    }
+  }
+
+  def deleteOrganisationAction(organisationId: OrganisationId): Action[AnyContent] = atLeastSuperUserAction { implicit request =>
+    service.deleteOrganisation(organisationId).map {
+      case Right(OrganisationDeleted(orgName, true))  => Ok(deleteOrganisationConfirmPage(orgName.toString()))
+      case Right(OrganisationDeleted(orgName, false)) => NotFound(s"Organisation ${orgName.toString()} could not be found")
+      case Left(error)                                => NotFound(error)
     }
   }
 

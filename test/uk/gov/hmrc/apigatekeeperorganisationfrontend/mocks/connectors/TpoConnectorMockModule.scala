@@ -36,6 +36,7 @@ trait TpoConnectorMockModule extends MockitoSugar with ArgumentMatchersSugar {
 
     object FindApplicationsForOrganisation {
       def willReturn(result: ApplicationWithCollaborators) = when(aMock.findApplicationsForOrganisation(*[OrganisationId])(using *)).thenReturn(Future.successful(List(result)))
+      def willReturnNone()                                 = when(aMock.findApplicationsForOrganisation(*[OrganisationId])(using *)).thenReturn(Future.successful(List.empty))
     }
   }
 }

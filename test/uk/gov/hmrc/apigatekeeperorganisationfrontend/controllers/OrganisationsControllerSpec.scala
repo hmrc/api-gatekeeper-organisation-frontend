@@ -54,9 +54,22 @@ class OrganisationsControllerSpec extends HmrcSpec
 
     val listPage    = app.injector.instanceOf[OrganisationsListPage]
     val detailsPage = app.injector.instanceOf[OrganisationDetailsPage]
+    val deletePage  = app.injector.instanceOf[DeleteOrganisationPage]
+    val confirmPage = app.injector.instanceOf[DeleteOrganisationConfirmPage]
     val mcc         = app.injector.instanceOf[MessagesControllerComponents]
     val appConfig   = app.injector.instanceOf[AppConfig]
-    val controller  = new OrganisationsController(mcc, listPage, detailsPage, OrganisationServiceMock.aMock, StrideAuthorisationServiceMock.aMock, LdapAuthorisationServiceMock.aMock)
+
+    val controller =
+      new OrganisationsController(
+        mcc,
+        listPage,
+        detailsPage,
+        deletePage,
+        confirmPage,
+        OrganisationServiceMock.aMock,
+        StrideAuthorisationServiceMock.aMock,
+        LdapAuthorisationServiceMock.aMock
+      )
   }
 
   "GET /organisations" should {
@@ -126,7 +139,7 @@ class OrganisationsControllerSpec extends HmrcSpec
     val fakeRequest = FakeRequest("GET", "/organisations/123456")
 
     "return 200 with the organisation" in new Setup {
-      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.USER)
+      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.SUPERUSER)
       OrganisationServiceMock.FetchWithAllMembersDetails.succeed(extendedOrgWithMultipleApplications)
 
       val result = controller.organisationView(OrganisationId.random)(fakeRequest)
@@ -154,10 +167,12 @@ class OrganisationsControllerSpec extends HmrcSpec
 
       contentAsString(result) should include("Company type")
       contentAsString(result) should include("UK limited company")
+
+      contentAsString(result) shouldNot include("Delete organisation")
     }
 
     "return 200 with the organisation and its extra organisation data" in new Setup {
-      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.USER)
+      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.SUPERUSER)
       OrganisationServiceMock.FetchWithAllMembersDetails.succeed(extendedOrgWithExtraData)
 
       val result = controller.organisationView(OrganisationId.random)(fakeRequest)
@@ -184,10 +199,12 @@ class OrganisationsControllerSpec extends HmrcSpec
 
       val companyNumberLink = Jsoup.parse(contentAsString(result)).getElementById("company-number")
       companyNumberLink.attr("href") shouldBe s"${appConfig.companiesHouseCompanyPageUrl}/08947216"
+
+      contentAsString(result) shouldNot include("Delete organisation")
     }
 
-    "return 200 with an organisation with no extra organisation data" in new Setup {
-      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.USER)
+    "return 200 with an organisation with no extra organisation data for GateKeeper super user" in new Setup {
+      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.SUPERUSER)
       OrganisationServiceMock.FetchWithAllMembersDetails.succeed(extendedOrgWithMinimalData)
 
       val result = controller.organisationView(OrganisationId.random)(fakeRequest)
@@ -206,6 +223,22 @@ class OrganisationsControllerSpec extends HmrcSpec
       contentAsString(result) shouldNot include("Company registration number")
       contentAsString(result) shouldNot include("Registered address")
       contentAsString(result) shouldNot include("Website")
+
+      contentAsString(result) should include("Delete organisation")
+    }
+
+    "return 200 with an organisation with no extra organisation data for GateKeeper user" in new Setup {
+      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.USER)
+      OrganisationServiceMock.FetchWithAllMembersDetails.succeed(extendedOrgWithMinimalData)
+
+      val result = controller.organisationView(OrganisationId.random)(fakeRequest)
+
+      status(result) shouldBe Status.OK
+      contentAsString(result) should include(orgWithMinimalData.organisationName.value)
+      contentAsString(result) should include("No applications")
+      contentAsString(result) should include("No organisation members")
+
+      contentAsString(result) shouldNot include("Delete organisation")
     }
 
     "return 404" in new Setup {
@@ -234,6 +267,65 @@ class OrganisationsControllerSpec extends HmrcSpec
       val result = controller.organisationView(OrganisationId.random)(fakeRequest)
 
       status(result) shouldBe Status.FORBIDDEN
+    }
+  }
+
+  "GET /organisations/:id/delete" should {
+    val orgId       = OrganisationId.random
+    val fakeRequest = FakeRequest("GET", s"/organisations/${orgId.toString()}/delete").withCSRFToken
+
+    "return 200 with Stride auth" in new Setup {
+      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.SUPERUSER)
+      OrganisationServiceMock.Fetch.succeed(orgId, standardOrg)
+
+      val result = controller.deleteOrganisationView(orgId)(fakeRequest)
+
+      status(result) shouldBe Status.OK
+      contentAsString(result) should include("Are you sure that you want to delete organisation Example")
+      contentAsString(result) should include("Please note that this action cannot be undone")
+    }
+
+    "return 404 when not found with Stride auth" in new Setup {
+      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.SUPERUSER)
+      OrganisationServiceMock.Fetch.fails()
+
+      val result = controller.deleteOrganisationView(orgId)(fakeRequest)
+
+      status(result) shouldBe Status.NOT_FOUND
+    }
+  }
+
+  "POST /organisations/:id/delete" should {
+    val orgId       = OrganisationId.random
+    val fakeRequest = FakeRequest("POST", s"/organisations/${orgId.toString()}/delete")
+
+    "return 200 when delete succeeds with Stride auth" in new Setup {
+      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.SUPERUSER)
+      OrganisationServiceMock.DeleteOrganisation.succeed(orgId)
+
+      val result = controller.deleteOrganisationAction(orgId)(fakeRequest)
+
+      status(result) shouldBe Status.OK
+      contentAsString(result) should include("Org name has been deleted")
+      contentAsString(result) should include("The organisation has been deleted")
+    }
+
+    "return 404 when delete fails with Stride auth" in new Setup {
+      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.SUPERUSER)
+      OrganisationServiceMock.DeleteOrganisation.fails()
+
+      val result = controller.deleteOrganisationAction(orgId)(fakeRequest)
+
+      status(result) shouldBe Status.NOT_FOUND
+    }
+
+    "return 404 when delete returns false with Stride auth" in new Setup {
+      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.SUPERUSER)
+      OrganisationServiceMock.DeleteOrganisation.notFound()
+
+      val result = controller.deleteOrganisationAction(orgId)(fakeRequest)
+
+      status(result) shouldBe Status.NOT_FOUND
     }
   }
 }
