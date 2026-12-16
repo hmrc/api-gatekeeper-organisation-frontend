@@ -37,6 +37,11 @@ trait OrganisationServiceMockModule extends MockitoSugar with ArgumentMatchersSu
       def verifyCalled(params: Seq[(String, String)]) = verify(aMock).searchOrganisations(eqTo(params))(using *)
     }
 
+    object Fetch {
+      def succeed(id: OrganisationId, org: Organisation) = when(aMock.fetch(eqTo(id))(*)).thenReturn(Future.successful(Some(org)))
+      def fails()                                        = when(aMock.fetch(*[OrganisationId])(*)).thenReturn(Future.successful(None))
+    }
+
     object FetchWithAllMembersDetails {
       def succeed(org: OrganisationWithAllMembersDetailsAndApplications) = when(aMock.fetchWithAllDetails(*[OrganisationId])(*)).thenReturn(Future.successful(Right(org)))
       def fails()                                                        = when(aMock.fetchWithAllDetails(*[OrganisationId])(*)).thenReturn(Future.successful(Left("Organisation not found")))
