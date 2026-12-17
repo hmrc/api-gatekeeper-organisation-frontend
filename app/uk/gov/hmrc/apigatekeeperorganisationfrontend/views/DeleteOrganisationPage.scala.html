@@ -27,11 +27,11 @@
 
 @layout(
   pageTitle = Some("HMRC API Gatekeeper - Delete organisation"),
+  currentOrg = true,
   breadcrumbs = Seq(
       BreadcrumbsItem(Text(messages("organisationdetails.breadcrumb.home")), Some("/api-gatekeeper")),
       BreadcrumbsItem(Text(messages("organisationdetails.breadcrumb.organisations")), Some(routes.OrganisationsController.organisationsView().url))
-  ),
-  currentCheck = true,
+  )
 ) {
 
   <div class="govuk-grid-column-two-thirds">
